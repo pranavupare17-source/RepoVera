@@ -1,0 +1,27 @@
+# Virtual environments & secrets
+.venv/
+venv/
+env/
+.env
+
+# Runtime caches, cloned repos & build/test artifacts
+data/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Exclude auxiliary markdown guides/specs while keeping README.md
+*.md
+!README.md
