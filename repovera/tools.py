@@ -166,6 +166,7 @@ class RepoToolbox:
         if not res.get("found"):
             return {
                 "ok": False,
+                "found": False,
                 "tool": "find_call_path",
                 "summary": res.get("error", f"No path from {source} to {target}."),
                 "citations": [],
@@ -180,6 +181,7 @@ class RepoToolbox:
             chain.append(f"{node_info['qualified_name']}{cite}")
         return {
             "ok": True,
+            "found": True,
             "tool": "find_call_path",
             "summary": " -> ".join(chain),
             "citations": list(dict.fromkeys(c.citation for c in touched)),
@@ -194,6 +196,7 @@ class RepoToolbox:
         if not res.get("found"):
             return {
                 "ok": False,
+                "found": False,
                 "tool": "get_blast_radius",
                 "summary": f"Symbol '{symbol}' not found in graph.",
                 "citations": [],
@@ -218,6 +221,7 @@ class RepoToolbox:
         )
         return {
             "ok": True,
+            "found": True,
             "tool": "get_blast_radius",
             "summary": summary,
             "citations": list(dict.fromkeys(c.citation for c in touched)),
