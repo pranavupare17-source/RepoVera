@@ -6,6 +6,20 @@ RepoVera is a framework-free (no LangChain, LlamaIndex, or LangGraph) repository
 
 Runs **100% offline with zero API keys** via local embeddings (`fastembed` `BAAI/bge-small-en-v1.5`), pure-Python BM25, NetworkX call graphs, and a deterministic ReAct + extractive grounding engine — and upgrades seamlessly when `GEMINI_API_KEY` is provided.
 
+> **Deep Dive:** Read [docs/REPOVERA_COMPLETE_GUIDE.md](docs/REPOVERA_COMPLETE_GUIDE.md) for a full walkthrough from cloning and AST chunking to retrieval, synthesis, and citation auditing, or check the reference paper at [docs/RepoVera_paper.pdf](docs/RepoVera_paper.pdf) and walkthrough video [RepoVera_Demo.mp4](RepoVera_Demo.mp4).
+
+## Dashboard Features
+
+* **Repository Indexing & Disk Cache Switcher**: Paste any public GitHub URL, `owner/repo` shorthand, `/tree/<branch>/<subpath>` URL, or local directory path. Live 5-stage progress stepper (`Cloning` → `Parsing` → `Embedding` → `Graph` → `Ready`) with instant disk-cache switching (`data/cache/`) and adaptive repository-specific example prompts.
+* **Auto Router & 6 Query Modes**: Choose `Auto` (5-rule deterministic router) or force `Hybrid RRF`, `Dense`, `BM25`, `Graph`, or `ReAct` directly from the query bar, with live routing-reason badges and recent query history chips.
+* **Answer Tab & Citation Auditing**: Grounded answers with inline clickable `[file:start-end]` citation chips, a real-time **Faithfulness** meter (`verified / total`), **`Test fake citation`** stress-test button (injects an ungrounded `[__hallucinated_demo__.py:999-1015]` reference to verify auditor detection), **`Recommend similar changes`** (semantic + sibling + call-graph peer updates tagged `high` / `medium` / `low` risk), plus **Copy** and **Export `.md`** report download.
+* **Evidence Rank Matrix**: Per-channel rank table displaying `RRF / Score`, `Dense Rank`, `BM25 Rank`, `Graph Rank`, and structural `In-Degree` for every retrieved chunk.
+* **Agent Timeline**: Step-by-step `Thought` → `Action` → `Action Input` → `Observation` trace across the 6 read-only codebase tools (`code_search`, `view_symbol`, `get_callers`, `get_callees`, `find_call_path`, `get_blast_radius`), with one-click re-run via ReAct.
+* **Interactive Call Graph & Blast Radius**: Force-directed HTML5 Canvas dependency explorer with node legend, Depth-5 reverse-BFS **Blast Radius** impact tiers, and **2-Click Shortest Path** tracing between any two symbols.
+* **Route Compare & Multi-Route Consensus**: Executes all 5 retrieval routes side-by-side on the active query, reporting millisecond latencies and highlighting consensus citations surfaced by multiple routes.
+* **File & AST Symbol Inspector**: Searchable file tree and `in_degree`-sorted AST symbol explorer (`class`, `method`, `function`, `section`); clicking any citation chip opens the exact file and highlights its `[start-end]` line range.
+* **Repo Insights & 9-Point System Self-Test**: Top-bar panels for language distribution, architectural hubs (`top_hubs`), entry orchestrators, and a live 9-check diagnostic suite (`/api/selftest`).
+
 ## Screenshots
 
 ### Hero
@@ -115,9 +129,12 @@ RepoVera/
 │   ├── auditor.py      # Regex citation extraction & line-interval overlap verifier
 │   ├── recommend.py    # Co-located/dependency/semantic change recommendations with risk levels & insights
 │   └── server.py       # ThreadingHTTPServer REST API, disk caching & static asset serving
-├── tests/              # 29 unit, API, polyglot, and integration benchmark tests
-├── docs/               # Research paper reference (RepoVera_paper.pdf)
+├── tests/              # 30 unit, API, polyglot, and integration benchmark tests
+├── docs/
+│   ├── REPOVERA_COMPLETE_GUIDE.md  # Full architecture & pipeline guide (cloning to auditing)
+│   └── RepoVera_paper.pdf          # Research paper reference
 ├── assets/             # Route illustrations & UI screenshots
+├── ppt_images/         # Dashboard feature snapshots
 ├── index.html          # Single-file dark-themed frontend workspace
 ├── requirements.txt
 ├── pytest.ini
@@ -128,7 +145,9 @@ RepoVera/
 
 ## Quick Start
 
-> Note for Windows users with Smart App Control: invoke Python modules via `.\.venv\Scripts\python.exe -m ...` rather than bare `pip.exe` / `pytest.exe` shims.
+> **Note for Windows Smart App Control users:**
+> - Invoke Python modules via `.\.venv\Scripts\python.exe -m ...` rather than bare `pip.exe` / `pytest.exe` shims.
+> - RepoVera imports `fastembed.TextEmbedding` without loading Pillow's `_imaging.*.pyd` C extension, preventing Windows Security blocks when running local embeddings.
 
 ```powershell
 # 1. Create virtual environment & install dependencies
@@ -182,7 +201,7 @@ Run the automated test suite:
 .\.venv\Scripts\python.exe -m pytest tests/ -v -s
 ```
 
-Observed results (`29 passed in 15.78s` on Windows Python 3.14):
+Observed results (`30 passed in 32.83s` on Windows Python 3.14):
 
 | Channel | Avg Query Latency | Target |
 | :--- | :---: | :---: |

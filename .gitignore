@@ -22,6 +22,7 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Exclude auxiliary markdown guides/specs while keeping README.md
+# Exclude auxiliary markdown guides/specs while keeping README.md and complete pipeline guide
 *.md
 !README.md
+!docs/REPOVERA_COMPLETE_GUIDE.md
