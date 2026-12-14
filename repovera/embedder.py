@@ -5,6 +5,8 @@ from __future__ import annotations
 import hashlib
 import os
 import re
+import sys
+import types
 from pathlib import Path
 from typing import Callable, Optional, Protocol
 
@@ -86,6 +88,45 @@ class MockEmbedder:
         return self._embed_one(query)
 
 
+def _import_text_embedding():
+    """Import fastembed.TextEmbedding without loading Pillow's _imaging C extension.
+
+    fastembed.__init__ eagerly imports ImageEmbedding -> PIL.Image -> _imaging.*.pyd,
+    which Windows Smart App Control can block even though RepoVera only embeds text.
+    """
+    class _DummyResampling:
+        NEAREST = 0
+        LANCZOS = 1
+        BILINEAR = 2
+        BICUBIC = 3
+        BOX = 4
+        HAMMING = 5
+
+    injected: list[str] = []
+    if "PIL" not in sys.modules:
+        pil_mod = types.ModuleType("PIL")
+        pil_mod.__path__ = []  # type: ignore[attr-defined]
+        img_mod = types.ModuleType("PIL.Image")
+        img_mod.Image = object  # type: ignore[attr-defined]
+        img_mod.Resampling = _DummyResampling  # type: ignore[attr-defined]
+        img_mod.NEAREST = 0  # type: ignore[attr-defined]
+        img_mod.LANCZOS = 1  # type: ignore[attr-defined]
+        img_mod.BILINEAR = 2  # type: ignore[attr-defined]
+        img_mod.BICUBIC = 3  # type: ignore[attr-defined]
+        pil_mod.Image = img_mod  # type: ignore[attr-defined]
+        sys.modules["PIL"] = pil_mod
+        sys.modules["PIL.Image"] = img_mod
+        injected = ["PIL", "PIL.Image"]
+
+    try:
+        from fastembed import TextEmbedding
+
+        return TextEmbedding
+    finally:
+        for mod_name in injected:
+            sys.modules.pop(mod_name, None)
+
+
 class LocalFastEmbedder:
     """Local ONNX embeddings via fastembed (BAAI/bge-small-en-v1.5, 384-d)."""
 
@@ -93,7 +134,7 @@ class LocalFastEmbedder:
     dim = 384
 
     def __init__(self, model_name: str = "BAAI/bge-small-en-v1.5", max_chars: int = 480) -> None:
-        from fastembed import TextEmbedding
+        TextEmbedding = _import_text_embedding()
 
         self.model_name = model_name
         self.max_chars = max_chars

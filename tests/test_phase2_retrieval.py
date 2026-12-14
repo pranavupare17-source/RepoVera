@@ -110,3 +110,15 @@ def test_local_fastembed_if_cached():
     v = emb.embed_query("verify token signature")
     assert v.shape == (384,)
     assert np.isclose(np.linalg.norm(v), 1.0, atol=1e-4)
+
+
+def test_local_fastembed_skips_pil_imaging():
+    import sys
+    from repovera.embedder import _import_text_embedding
+
+    for mod in [k for k in list(sys.modules) if k == "PIL" or k.startswith("PIL.")]:
+        sys.modules.pop(mod, None)
+    cls = _import_text_embedding()
+    assert cls.__name__ == "TextEmbedding"
+    assert "PIL._imaging" not in sys.modules
+    assert "PIL" not in sys.modules
