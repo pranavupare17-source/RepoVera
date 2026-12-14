@@ -6,8 +6,6 @@ RepoVera is a framework-free (no LangChain, LlamaIndex, or LangGraph) repository
 
 Runs **100% offline with zero API keys** via local embeddings (`fastembed` `BAAI/bge-small-en-v1.5`), pure-Python BM25, NetworkX call graphs, and a deterministic ReAct + extractive grounding engine — and upgrades seamlessly when `GEMINI_API_KEY` is provided.
 
-> **Deep Dive:** Read [docs/REPOVERA_COMPLETE_GUIDE.md](docs/REPOVERA_COMPLETE_GUIDE.md) for a full walkthrough from cloning and AST chunking to retrieval, synthesis, and citation auditing, or check the reference paper at [docs/RepoVera_paper.pdf](docs/RepoVera_paper.pdf) and walkthrough video [RepoVera_Demo.mp4](RepoVera_Demo.mp4).
-
 ## Dashboard Features
 
 * **Repository Indexing & Disk Cache Switcher**: Paste any public GitHub URL, `owner/repo` shorthand, `/tree/<branch>/<subpath>` URL, or local directory path. Live 5-stage progress stepper (`Cloning` → `Parsing` → `Embedding` → `Graph` → `Ready`) with instant disk-cache switching (`data/cache/`) and adaptive repository-specific example prompts.
@@ -130,11 +128,7 @@ RepoVera/
 │   ├── recommend.py    # Co-located/dependency/semantic change recommendations with risk levels & insights
 │   └── server.py       # ThreadingHTTPServer REST API, disk caching & static asset serving
 ├── tests/              # 30 unit, API, polyglot, and integration benchmark tests
-├── docs/
-│   ├── REPOVERA_COMPLETE_GUIDE.md  # Full architecture & pipeline guide (cloning to auditing)
-│   └── RepoVera_paper.pdf          # Research paper reference
 ├── assets/             # Route illustrations & UI screenshots
-├── ppt_images/         # Dashboard feature snapshots
 ├── index.html          # Single-file dark-themed frontend workspace
 ├── requirements.txt
 ├── pytest.ini

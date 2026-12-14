@@ -22,7 +22,10 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Exclude auxiliary markdown guides/specs while keeping README.md and complete pipeline guide
+# Exclude auxiliary docs, papers, presentation assets & demo videos while keeping README.md
 *.md
 !README.md
-!docs/REPOVERA_COMPLETE_GUIDE.md
+docs/
+Research Papers/
+ppt_images/
+*.mp4
